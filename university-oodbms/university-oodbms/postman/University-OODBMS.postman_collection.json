@@ -1,0 +1,1419 @@
+{
+  "info": {
+    "name": "University OODBMS Demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run folders top to bottom. Requests that create objects store the new OID in a collection variable."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "newTeacherOid",
+      "value": ""
+    },
+    {
+      "key": "newStudentOid",
+      "value": ""
+    },
+    {
+      "key": "newPgStudentOid",
+      "value": ""
+    },
+    {
+      "key": "newCourseOid",
+      "value": ""
+    },
+    {
+      "key": "newEnrollmentOid",
+      "value": ""
+    },
+    {
+      "key": "graphStudentOid",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Concept map",
+      "item": [
+        {
+          "name": "OODBMS concepts -> endpoints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Lists every slide concept with the code/endpoint that demonstrates it.",
+            "url": {
+              "raw": "{{baseUrl}}/api/oodbms/concepts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "oodbms",
+                "concepts"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Teachers (classes, collections, referential integrity)",
+      "item": [
+        {
+          "name": "Create teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Nadia Farooq\",\n  \"email\": \"nadia.farooq@uni.edu\",\n  \"dateOfBirth\": \"1987-04-12\",\n  \"address\": {\n    \"street\": \"9 Askari Road\",\n    \"city\": \"Karachi\",\n    \"country\": \"Pakistan\"\n  },\n  \"employeeNo\": \"EMP-2001\",\n  \"department\": \"Computer Science\",\n  \"designation\": \"Lecturer\",\n  \"specializations\": [\n    \"Cloud Databases\",\n    \"NoSQL\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"newTeacherOid\", pm.response.json()[\"oid\"]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List teachers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get teacher by OID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers/aaaaaaaa-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers",
+                "aaaaaaaa-0000-0000-0000-000000000001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update teacher (optimistic lock version = 0)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers/{{newTeacherOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers",
+                "{{newTeacherOid}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Nadia Farooq\",\n  \"email\": \"nadia.farooq@uni.edu\",\n  \"dateOfBirth\": \"1987-04-12\",\n  \"address\": {\n    \"street\": \"9 Askari Road\",\n    \"city\": \"Karachi\",\n    \"country\": \"Pakistan\"\n  },\n  \"employeeNo\": \"EMP-2001\",\n  \"department\": \"Computer Science\",\n  \"designation\": \"Senior Lecturer\",\n  \"specializations\": [\n    \"Cloud Databases\",\n    \"NoSQL\",\n    \"Object Databases\"\n  ],\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Teacher -> courses (object navigation)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers/aaaaaaaa-0000-0000-0000-000000000002/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers",
+                "aaaaaaaa-0000-0000-0000-000000000002",
+                "courses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete teacher WITH courses (rejected, 409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Referential integrity: teacher still teaches CS301.",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers/aaaaaaaa-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers",
+                "aaaaaaaa-0000-0000-0000-000000000001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete new teacher (allowed)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/teachers/{{newTeacherOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teachers",
+                "{{newTeacherOid}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Students (OID, inheritance, polymorphism)",
+      "item": [
+        {
+          "name": "Create UNDERGRADUATE student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"UNDERGRADUATE\",\n  \"name\": \"Sana Iqbal\",\n  \"email\": \"sana.iqbal@student.uni.edu\",\n  \"dateOfBirth\": \"2005-08-20\",\n  \"address\": {\n    \"street\": \"10 North Nazimabad\",\n    \"city\": \"Karachi\",\n    \"country\": \"Pakistan\"\n  },\n  \"rollNo\": \"UG-2026-101\",\n  \"enrollmentYear\": 2026,\n  \"major\": \"Computer Science\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"newStudentOid\", pm.response.json()[\"oid\"]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create POSTGRADUATE student (reference to supervisor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"POSTGRADUATE\",\n  \"name\": \"Omar Farid\",\n  \"email\": \"omar.farid@student.uni.edu\",\n  \"dateOfBirth\": \"1999-02-11\",\n  \"address\": {\n    \"street\": \"4 Defence Road\",\n    \"city\": \"Lahore\",\n    \"country\": \"Pakistan\"\n  },\n  \"rollNo\": \"PG-2026-021\",\n  \"enrollmentYear\": 2026,\n  \"thesisTitle\": \"Object Persistence Strategies in Modern Databases\",\n  \"supervisorOid\": \"aaaaaaaa-0000-0000-0000-000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"newPgStudentOid\", pm.response.json()[\"oid\"]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List all students (polymorphic)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns both subclasses. Note the two 'Ahmed Raza' objects with different OIDs.",
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List only UNDERGRADUATE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students?type=UNDERGRADUATE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "UNDERGRADUATE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List only POSTGRADUATE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students?type=POSTGRADUATE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "POSTGRADUATE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get student by OID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update student (state changes, OID stays the same)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000003"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"UNDERGRADUATE\",\n  \"name\": \"Fatima Noor\",\n  \"email\": \"fatima.noor@student.uni.edu\",\n  \"dateOfBirth\": \"2002-09-18\",\n  \"address\": {\n    \"street\": \"19 DHA Phase 6\",\n    \"city\": \"Karachi\",\n    \"country\": \"Pakistan\"\n  },\n  \"rollNo\": \"UG-2022-014\",\n  \"enrollmentYear\": 2022,\n  \"major\": \"Artificial Intelligence\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Optimistic locking: update with STALE version (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run AFTER the previous request: version 0 is now stale.",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000003"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"UNDERGRADUATE\",\n  \"name\": \"Fatima Noor\",\n  \"email\": \"fatima.noor@student.uni.edu\",\n  \"dateOfBirth\": \"2002-09-18\",\n  \"address\": {\n    \"street\": \"19 DHA Phase 6\",\n    \"city\": \"Karachi\",\n    \"country\": \"Pakistan\"\n  },\n  \"rollNo\": \"UG-2022-014\",\n  \"enrollmentYear\": 2022,\n  \"major\": \"Data Science\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Fee of undergraduate (polymorphism)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000001/fee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000001",
+                "fee"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fee of postgraduate (polymorphism)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000005/fee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000005",
+                "fee"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fees of ALL students (same call, different behaviour)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/fees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "fees"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Transcript (GPA by navigating the object graph)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000001/transcript",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000001",
+                "transcript"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete student (cascades to enrollments + results)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/{{newStudentOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "{{newStudentOid}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Courses (complex objects)",
+      "item": [
+        {
+          "name": "Create course (nested schedule + teacher reference)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CS499\",\n  \"title\": \"Object Databases Lab\",\n  \"creditHours\": 2,\n  \"capacity\": 20,\n  \"teacherOid\": \"aaaaaaaa-0000-0000-0000-000000000001\",\n  \"schedule\": {\n    \"dayOfWeek\": \"SATURDAY\",\n    \"startTime\": \"10:00\",\n    \"endTime\": \"12:00\",\n    \"room\": \"Lab-7\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"newCourseOid\", pm.response.json()[\"oid\"]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get course by OID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/cccccccc-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "cccccccc-0000-0000-0000-000000000001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update course",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{newCourseOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "{{newCourseOid}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CS499\",\n  \"title\": \"Object Databases Lab (Advanced)\",\n  \"creditHours\": 2,\n  \"capacity\": 25,\n  \"teacherOid\": \"aaaaaaaa-0000-0000-0000-000000000004\",\n  \"schedule\": {\n    \"dayOfWeek\": \"SATURDAY\",\n    \"startTime\": \"10:00\",\n    \"endTime\": \"12:00\",\n    \"room\": \"Lab-7\"\n  },\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Course -> students (Course -> Enrollment -> Student)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/cccccccc-0000-0000-0000-000000000001/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "cccccccc-0000-0000-0000-000000000001",
+                "students"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete course (cascades to its enrollments)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/{{newCourseOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "{{newCourseOid}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Enrollments and Results (encapsulated behaviour)",
+      "item": [
+        {
+          "name": "Enroll student in course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000004/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000004",
+                "enrollments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseOid\": \"cccccccc-0000-0000-0000-000000000002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"newEnrollmentOid\", pm.response.json()[\"oid\"]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enroll in a FULL course (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "CS301 has capacity 4 and 4 active enrollments.",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000004/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000004",
+                "enrollments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseOid\": \"cccccccc-0000-0000-0000-000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Enroll twice in the same course (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/bbbbbbbb-0000-0000-0000-000000000001/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000001",
+                "enrollments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseOid\": \"cccccccc-0000-0000-0000-000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List enrollments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get enrollment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{newEnrollmentOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{newEnrollmentOid}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record result (grade derived by the object)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{newEnrollmentOid}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{newEnrollmentOid}}",
+                "result"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"marks\": 81.5,\n  \"remarks\": \"Strong project work\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Invalid marks (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{newEnrollmentOid}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{newEnrollmentOid}}",
+                "result"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"marks\": 150\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/results",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "results"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get result by OID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/results/eeeeeeee-0000-0000-0000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "results",
+                "eeeeeeee-0000-0000-0000-000000000001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Clear result (orphan removal deletes it)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{newEnrollmentOid}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{newEnrollmentOid}}",
+                "result"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Drop enrollment (lifecycle state DROPPED)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{newEnrollmentOid}}/drop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{newEnrollmentOid}}",
+                "drop"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete enrollment permanently",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{newEnrollmentOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{newEnrollmentOid}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Object graphs (references, depth, cycles)",
+      "item": [
+        {
+          "name": "Student graph depth 3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/students/bbbbbbbb-0000-0000-0000-000000000001?depth=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000001"
+              ],
+              "query": [
+                {
+                  "key": "depth",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Student graph depth 1 (references only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/students/bbbbbbbb-0000-0000-0000-000000000001?depth=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "students",
+                "bbbbbbbb-0000-0000-0000-000000000001"
+              ],
+              "query": [
+                {
+                  "key": "depth",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Course graph depth 3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/courses/cccccccc-0000-0000-0000-000000000001?depth=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "courses",
+                "cccccccc-0000-0000-0000-000000000001"
+              ],
+              "query": [
+                {
+                  "key": "depth",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Teacher graph depth 3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/graph/teachers/aaaaaaaa-0000-0000-0000-000000000001?depth=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "graph",
+                "teachers",
+                "aaaaaaaa-0000-0000-0000-000000000001"
+              ],
+              "query": [
+                {
+                  "key": "depth",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Persistence, lifecycle and transactions",
+      "item": [
+        {
+          "name": "Persistence by reachability: save ONE root, graph follows",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/persistence/by-reachability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "persistence",
+                "by-reachability"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"type\": \"UNDERGRADUATE\",\n    \"name\": \"Layla Hassan\",\n    \"email\": \"layla.hassan@student.uni.edu\",\n    \"dateOfBirth\": \"2004-10-05\",\n    \"address\": {\n      \"street\": \"2 Saddar\",\n      \"city\": \"Karachi\",\n      \"country\": \"Pakistan\"\n    },\n    \"rollNo\": \"UG-2026-202\",\n    \"enrollmentYear\": 2026,\n    \"major\": \"Software Engineering\"\n  },\n  \"enrollments\": [\n    {\n      \"courseOid\": \"cccccccc-0000-0000-0000-000000000002\",\n      \"marks\": 90,\n      \"remarks\": \"Excellent\"\n    },\n    {\n      \"courseOid\": \"cccccccc-0000-0000-0000-000000000003\",\n      \"marks\": 58,\n      \"remarks\": \"Pass\"\n    },\n    {\n      \"courseOid\": \"cccccccc-0000-0000-0000-000000000005\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"graphStudentOid\", pm.response.json()[\"studentOid\"]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete that root: whole graph is deleted",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/students/{{graphStudentOid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "{{graphStudentOid}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lifecycle demo: transient -> persistent -> modified -> deleted",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/persistence/lifecycle-demo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "persistence",
+                "lifecycle-demo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Transaction demo: fail=true (ROLLED_BACK)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/persistence/transaction-demo?fail=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "persistence",
+                "transaction-demo"
+              ],
+              "query": [
+                {
+                  "key": "fail",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Transaction demo: fail=false (COMMITTED)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/persistence/transaction-demo?fail=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "persistence",
+                "transaction-demo"
+              ],
+              "query": [
+                {
+                  "key": "fail",
+                  "value": "false"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Object queries",
+      "item": [
+        {
+          "name": "Students taught by a teacher (path navigation)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/students-taught-by?teacherName=Sara",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "students-taught-by"
+              ],
+              "query": [
+                {
+                  "key": "teacherName",
+                  "value": "Sara"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Top students by GPA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/top-students?limit=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "top-students"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Failed results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/failed-results",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "failed-results"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Courses by department",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/courses-by-department?department=Computer%20Science",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "courses-by-department"
+              ],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Computer%20Science"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Courses that still have seats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/courses-with-seats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "courses-with-seats"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
